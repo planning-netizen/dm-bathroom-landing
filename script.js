@@ -306,13 +306,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const payload = { name: firstName.value.trim(), phone: phone.value.trim(), email: email.value.trim(), zip: zip.value.trim(), budget: selectedRadio1 ? selectedRadio1.value : 'N/A', timeline: selectedRadio2 ? selectedRadio2.value : 'N/A', projectType: selectedRadio3 ? selectedRadio3.value : 'N/A', matters: mattersList };
         const params = new URLSearchParams(location.search);
         payload.attribution = Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'].map(k => [k, params.get(k)]).filter(([,v]) => v));
+        payload.landingPage = location.pathname + location.search;
         const signature = JSON.stringify(payload);
         if (dmPendingLead?.signature !== signature) dmPendingLead = { signature, id: crypto.randomUUID() };
         dmSendingLead = true;
         const submitButton = questionnaireForm.querySelector('[type="submit"]');
         if (submitButton) submitButton.disabled = true;
         try {
-          const response = await fetch('/api/submit-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, submissionId: dmPendingLead.id }) });
+          const response = await fetch('/api/submit-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, submission_id: dmPendingLead.id }) });
           const result = await response.json();
           if (!response.ok || !result.success) throw new Error('Submission not confirmed');
           dmPendingLead = null;
